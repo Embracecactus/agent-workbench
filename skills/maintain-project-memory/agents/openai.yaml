@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Memory Keeper"
+  short_description: "Maintain repository memory, progress, and agent handoffs"
+  default_prompt: "Use $maintain-project-memory to initialize or refresh this repository’s durable memory, current progress, and agent handoff records."
