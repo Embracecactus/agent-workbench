@@ -1,7 +1,6 @@
-# Verification: Subject
+# Verification: Phase or outcome
 
-- Date and time zone: Unknown
-- Verifier: Unknown
+- Date or period: Unknown
 - Commit or artifact: Unknown
 - Environment: Unknown
 
@@ -9,22 +8,14 @@
 
 Unknown
 
-## Commands or methods
+## Conclusion
 
 Unknown
 
-## Results
+## Evidence
 
-Unknown
-
-## Failures and investigation
-
-Unknown
+Identify relevant commands, reports, logs, artifacts, or observations without copying raw output.
 
 ## Residual risks
 
-Unknown
-
-## Evidence locations
-
-Unknown
+- None recorded.

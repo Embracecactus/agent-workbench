@@ -1,31 +1,15 @@
 # Architecture
 
-Last reviewed: Unknown
+Record only stable architecture. Keep active implementation status and temporary risks in `../progress/CURRENT.md`; preserve material accepted decisions in `decisions/`.
 
-## System context
+## Boundaries and components
 
-Unknown
+- None recorded.
 
-## Components and ownership
+## Interfaces and data flow
 
-Unknown
+- None recorded.
 
-## Primary data flows
+## Durable constraints
 
-Unknown
-
-## Persistence and data lifecycle
-
-Unknown
-
-## External dependencies
-
-Unknown
-
-## Security and privacy boundaries
-
-Unknown
-
-## Known constraints and technical debt
-
-Unknown
+- None recorded.

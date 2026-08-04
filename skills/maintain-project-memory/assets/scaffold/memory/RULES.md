@@ -1,27 +1,7 @@
 # Project Rules
 
-Last reviewed: Unknown
+Record only accepted constraints expected to remain valid across work phases. Do not record current status, tasks, or test results here.
 
-## Domain invariants
+## Accepted long-lived rules
 
-Unknown
-
-## Permissions and ownership
-
-Unknown
-
-## Failure and recovery behavior
-
-Unknown
-
-## Security and privacy rules
-
-Unknown
-
-## User-experience conventions
-
-Unknown
-
-## Engineering conventions
-
-Unknown
+- None recorded.

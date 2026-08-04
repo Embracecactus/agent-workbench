@@ -101,6 +101,26 @@ def smoke_test_project_memory() -> list[str]:
             succeeded, output = run(command, repository)
             if not succeeded:
                 return [f"maintain-project-memory {label} failed:\n{output}"]
+
+        legacy_defaults = (
+            "memory/PROJECT.md",
+            "memory/OPERATIONS.md",
+            "progress/ROADMAP.md",
+            "progress/tasks/TASK-template.md",
+            "progress/milestones/MILESTONE-template.md",
+        )
+        generated_legacy = [relative for relative in legacy_defaults if (repository / relative).exists()]
+        if generated_legacy:
+            return [f"maintain-project-memory generated non-minimal defaults: {', '.join(generated_legacy)}"]
+
+        current = repository / "progress" / "CURRENT.md"
+        current.write_text("# Current Progress\n\nA concise snapshot with a project-defined layout.\n", encoding="utf-8")
+        succeeded, output = run(
+            [sys.executable, str(script), "check", "--repo", str(repository)],
+            repository,
+        )
+        if not succeeded:
+            return [f"maintain-project-memory structure check depends on document wording:\n{output}"]
     return []
 
 

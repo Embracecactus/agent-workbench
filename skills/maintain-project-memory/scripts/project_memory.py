@@ -14,16 +14,11 @@ SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCAFFOLD_ROOT = SKILL_ROOT / "assets" / "scaffold"
 REQUIRED_FILES = (
     "memory/INDEX.md",
-    "memory/PROJECT.md",
     "memory/ARCHITECTURE.md",
     "memory/RULES.md",
-    "memory/OPERATIONS.md",
     "memory/decisions/ADR-000-template.md",
     "progress/CURRENT.md",
-    "progress/ROADMAP.md",
-    "progress/tasks/TASK-template.md",
     "progress/verification/VERIFICATION-template.md",
-    "progress/milestones/MILESTONE-template.md",
 )
 PROTOCOL_START = "<!-- PROJECT_MEMORY_START -->"
 PROTOCOL_END = "<!-- PROJECT_MEMORY_END -->"
@@ -32,9 +27,12 @@ PROTOCOL = """<!-- PROJECT_MEMORY_START -->
 
 - At the start of long-running or resumed work, read `memory/INDEX.md` and `progress/CURRENT.md`, then only the linked context relevant to the task.
 - Verify important memory claims against Git, code, tests, configuration, or deployed state before acting on them.
-- Keep durable facts and decisions in `memory/`; keep active state, next actions, blockers, and evidence in `progress/`.
+- Keep each fact in one canonical location: durable rules and architecture in `memory/`, the current snapshot in `progress/CURRENT.md`, and phase-level evidence in `progress/verification/`.
+- Keep `memory/INDEX.md` link-only and `progress/CURRENT.md` near 100 lines or fewer; link instead of copying status across documents.
 - Treat the primary/coordinating agent as the single writer for `progress/CURRENT.md` unless ownership is explicitly delegated.
-- After material requirements, implementation, verification, commit, deployment, rollback, or blocker changes, update the relevant memory checkpoint when authorized.
+- Checkpoint only accepted durable decisions, meaningful phase or handoff points, materially changed verification conclusions, and major risks or blockers.
+- Do not checkpoint routine edits, builds, small tests, retries, or unchanged verification. Project memory must not create extra SOPs, campaigns, or test requirements.
+- Use the project-memory checker only as a standalone structure check; never make product build or test success depend on documentation wording.
 - Never store secrets, credentials, tokens, private keys, personal data, or raw production records in project memory.
 - Do not commit, push, deploy, delete, or overwrite user work merely because the memory protocol exists; normal authorization rules still apply.
 <!-- PROJECT_MEMORY_END -->
@@ -128,20 +126,13 @@ def check(root: Path) -> int:
         if content.count(PROTOCOL_START) != 1 or content.count(PROTOCOL_END) != 1:
             problems.append("AGENTS.md must contain exactly one complete project-memory protocol block")
 
-    current = root / "progress" / "CURRENT.md"
-    if current.is_file():
-        content = current.read_text(encoding="utf-8")
-        for heading in ("## Snapshot", "## Active work", "## Verification", "## Next actions", "## Risks and blockers"):
-            if heading not in content:
-                problems.append(f"progress/CURRENT.md missing heading: {heading}")
-
     if problems:
         print("Project memory check failed:")
         for problem in problems:
             print(f"- {problem}")
         return 1
 
-    print("Project memory check passed.")
+    print("Project memory structure check passed.")
     return 0
 
 

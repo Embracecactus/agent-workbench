@@ -1,0 +1,4 @@
+interface:
+  display_name: "轻量需求澄清与架构评审"
+  short_description: "轻量澄清需求、评审架构方案并记录清晰可追溯的关键决策"
+  default_prompt: "使用 $clarify-requirements-and-architecture 直接完成当前需求澄清或架构评审，只处理会改变结论的不确定性，并停在我要求的输出。"

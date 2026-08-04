@@ -1,45 +1,28 @@
 # Current Progress
 
 Last updated: Unknown
-Updated by: Unknown
 
-## Snapshot
+Replace this snapshot at material checkpoints. Keep it near 100 lines or fewer and leave investigation history in phase-level verification evidence.
 
-- Branch: Unknown
-- HEAD: Unknown
-- Remote state: Unknown
-- Deployed version: Unknown
-- Environment: Unknown
+## Current implementation
 
-## Active work
+- Active objective: Unknown
+- Current state: Unknown
 
-- Objective: Unknown
-- Scope: Unknown
-- Status: Unknown
+## Verification status
 
-## Recently completed
-
-- Unknown
-
-## Verification
-
-- Tests: Unknown
-- Type/static checks: Unknown
-- Build: Unknown
-- Deployment health: Unknown
+- Current conclusion: Unknown
 - Evidence: Unknown
 
-## Next actions
+## Blockers and major risks
+
+- None recorded.
+
+## Next step
 
 1. Unknown
 
-## Risks and blockers
+## Relevant links
 
-- Unknown
-
-## Relevant context
-
-- Decisions: Unknown
-- Tasks: Unknown
-- Verification records: Unknown
-- Rollback point: Unknown
+- Rules or decisions: None
+- Verification record: None

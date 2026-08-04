@@ -1,42 +1,61 @@
 ---
 name: maintain-project-memory
-description: Initialize, repair, audit, or maintain version-controlled project memory and current-progress records for long-running work across context resets and multi-agent handoffs. Use when a user asks to prevent context loss, create repository memory, record current status or milestones, preserve decisions as ADRs, prepare or consume an agent handoff, resume a project, or coordinate multiple agents through durable repository context.
+description: Maintain a minimal, version-controlled project context layer for durable rules, architecture decisions, current progress, phase-level verification, and resumable handoffs. Use when a user asks to initialize or audit repository memory, resume work after context loss, record a material checkpoint or ADR, or preserve a bounded cross-session handoff without duplicating project status across documents.
 ---
 
 # Maintain Project Memory
 
-Maintain a small, verified, repository-native context layer. Separate durable facts from volatile progress so a fresh agent can resume without loading raw conversation history.
+Keep a small, verified context layer that helps a fresh agent resume work. Treat memory as an index and checkpoint mechanism, not as a project-management system, testing policy, or substitute for code and existing project documentation.
 
 ## Select the operation
 
-- **Initialize**: create the memory structure and add the managed protocol to `AGENTS.md`.
-- **Resume**: rebuild task context from repository evidence and the memory index.
-- **Checkpoint**: update current progress after a material implementation, test, commit, deployment, blocker, or decision.
-- **Handoff**: create a bounded task packet or verification record for another agent.
-- **Archive**: move completed phase details into a milestone and shrink current progress.
-- **Audit**: detect missing structure, stale claims, duplication, secrets, or contradictions with Git and code.
+- **Initialize**: create the minimal memory structure and add the managed protocol to `AGENTS.md`.
+- **Resume**: reconstruct current context from the index, current snapshot, repository evidence, and only the linked files needed for the task.
+- **Checkpoint**: update only the canonical records affected by a material change.
+- **Decision**: record an accepted, durable architecture or project rule as an ADR.
+- **Handoff**: prepare a bounded task packet; persist it only when a cross-session record is useful.
+- **Audit**: find stale claims, duplication, secrets, or contradictions with authoritative evidence.
 
 Do not initialize or modify files when the user requested discussion or review only.
 
+## Use the minimal default
+
+Assign one owner to each kind of information:
+
+- `memory/INDEX.md`: links only; do not repeat project status or summaries.
+- `memory/RULES.md`: accepted rules and constraints expected to remain valid across work phases.
+- `memory/ARCHITECTURE.md`: stable system boundaries, components, interfaces, and constraints.
+- `memory/decisions/`: material accepted decisions, alternatives, consequences, and reversal signals.
+- `progress/CURRENT.md`: the present implementation and verification state, blockers, major risks, and next step.
+- `progress/verification/`: one evidence record per material phase or outcome, not one file per test run.
+
+Link to existing canonical project documents rather than mirroring them. Do not create `PROJECT.md`, `OPERATIONS.md`, `ROADMAP.md`, task files, milestones, SOPs, or new test plans merely because this skill is active. Create an additional record only when the user requests it or it has a distinct lifetime and a clear canonical role.
+
+Store each fact in one canonical location and link to it elsewhere. Keep `progress/CURRENT.md` near 100 lines or fewer. Replace stale snapshot content instead of appending history.
+
+When auditing an older or expanded memory layout, identify parallel status owners before changing anything. Preserve existing project documents that have an independent purpose, replace duplicated status with canonical links, and propose removal of obsolete generated records separately. Never delete legacy memory files without user authorization.
+
 ## Initialize safely
 
-Locate the repository root and inspect any existing `AGENTS.md`, `memory/`, and `progress/` content first. Preserve project-specific instructions.
+Inspect existing `AGENTS.md`, `memory/`, `progress/`, and project documentation first. Preserve project-specific instructions and user-authored files.
 
-Run the bundled initializer in preview mode:
+Preview the minimal scaffold:
 
 ```bash
 python3 <skill-dir>/scripts/project_memory.py init --repo <repository-root> --dry-run
 ```
 
-If the proposed paths are compatible with the repository and mutation is authorized, run it without `--dry-run`. The initializer creates missing files only and appends a marked protocol block to `AGENTS.md`; it does not overwrite existing memory files.
+If the paths are compatible and mutation is authorized, run the command without `--dry-run`. The initializer creates missing core files and appends a marked protocol block to `AGENTS.md`; it does not overwrite existing files.
 
-Then replace template prompts with verified project facts. Keep unknown information explicitly marked `Unknown`; never invent historical state.
+Populate only verified facts needed for resumption. Leave an empty or explicit `None recorded` section when no durable fact exists; do not invent content to fill a template.
 
-Validate the structure:
+Run the standalone structure check after initialization or repair:
 
 ```bash
 python3 <skill-dir>/scripts/project_memory.py check --repo <repository-root>
 ```
+
+Use this check only to maintain the memory structure. Do not wire it into product builds, firmware builds, test success, release gates, or other validators whose outcome should not depend on documentation layout.
 
 ## Resume with progressive disclosure
 
@@ -45,71 +64,54 @@ Read in this order:
 1. Repository and parent `AGENTS.md` instructions.
 2. `memory/INDEX.md`.
 3. `progress/CURRENT.md`.
-4. Only the durable-memory, task, decision, or verification files routed by those documents.
-5. Git status/log and relevant code or configuration to verify claims needed for the current task.
+4. Only the rules, architecture decisions, or verification records linked for the active task.
+5. Git, code, configuration, tests, artifacts, or deployed state needed to verify claims before acting.
 
-Treat repository evidence as authoritative when memory conflicts with code, Git, tests, or deployed state. Correct the stale memory during the next authorized checkpoint and record the evidence used.
+Treat repository and runtime evidence as authoritative when memory conflicts with it. Report a stale claim immediately; correct it only during an authorized checkpoint or repair.
 
-## Maintain information boundaries
+## Checkpoint only material changes
 
-Store information according to its lifetime:
+Create a checkpoint only when the change materially affects what a future agent needs to know, such as:
 
-- `memory/`: durable product intent, architecture, business rules, conventions, operations, and accepted decisions.
-- `progress/CURRENT.md`: concise present state, active scope, next actions, blockers, verification, deployment, and rollback information.
-- `progress/tasks/`: bounded work packets for agents.
-- `progress/verification/`: test, review, benchmark, and deployment evidence.
-- `progress/milestones/`: completed phase summaries and historical checkpoints.
+- an accepted long-lived rule or architecture decision;
+- completion of a meaningful phase or user-visible outcome;
+- a commit, release, deployment, or rollback that serves as a durable handoff point;
+- verification that establishes a new baseline or changes the accepted conclusion;
+- a major risk, blocker, ownership change, or scope change.
 
-Do not copy the same fact into many files. Link to its canonical location. Do not use raw chat transcripts as memory.
-
-Keep `memory/INDEX.md` and `progress/CURRENT.md` scannable, normally under 200 lines each. Archive completed details instead of letting `CURRENT.md` grow indefinitely.
-
-## Checkpoint material changes
-
-Checkpoint after any of these events:
-
-- requirements or business rules become accepted;
-- architecture or security decisions change;
-- a meaningful feature or fix lands;
-- tests reveal a regression, risk, or new baseline;
-- a commit is created or pushed;
-- a release is deployed or rolled back;
-- work becomes blocked or ownership changes.
+Do not checkpoint routine edits, ordinary builds, small tests, debugging iterations, retries, or repeated verification with an unchanged conclusion. Do not expand implementation scope, invent a campaign, write a generic SOP, or multiply test runs to satisfy the memory system.
 
 At a checkpoint:
 
-1. Verify branch, commit, worktree, tests, and deployment facts that will be recorded.
-2. Update durable files only for stable changes.
-3. Update `progress/CURRENT.md` with timestamp, evidence, current state, next actions, and risks.
-4. Add an ADR for a material decision with alternatives and reversal conditions.
-5. Add a milestone when a phase completes, then remove finished detail from `CURRENT.md`.
-6. Report memory changes with the implementation changes; do not commit or push unless authorized.
+1. Verify only the branch, commit, test, artifact, deployment, or runtime facts that will be recorded.
+2. Update `RULES.md`, `ARCHITECTURE.md`, or an ADR only when a stable fact or accepted decision changed.
+3. Replace `CURRENT.md` with a concise current snapshot; exclude historical debugging narratives.
+4. Create or update one phase-level verification record when detailed evidence is material; keep only its conclusion and link in `CURRENT.md`.
+5. Update `INDEX.md` only when its links change.
+6. Report the changed memory files with the work; do not commit or push unless authorized.
 
-Use ISO 8601 dates and include a time zone for deployment or verification timestamps. Distinguish verified facts, decisions, assumptions, and open questions.
+Use ISO 8601 dates. Include a time zone only when time-of-day matters. Distinguish verified facts, accepted decisions, assumptions, and open questions.
 
-## Coordinate multiple agents
+## Keep verification proportional
 
-Use the primary agent as the single writer for `progress/CURRENT.md` unless file ownership is explicitly delegated. Multi-agent depth does not replace durable context.
+Use existing test reports, CI, logs, artifacts, or operational systems as the evidence source. Summarize their relevant conclusion and link or identify the source; do not copy raw logs into memory.
 
-Before delegation, create or provide a task packet containing:
+Reuse a phase verification record for repeated runs that support the same outcome. Create a new record only for a distinct phase, artifact, environment, or materially changed conclusion. Verification evidence records what happened; it does not define the project test matrix or require additional testing.
 
-- objective and user outcome;
-- allowed and forbidden scope;
-- exact context files to read;
-- acceptance criteria and required evidence;
-- mutation, commit, push, and deployment authority;
-- expected handoff format.
+## Coordinate handoffs without extra bookkeeping
 
-Ask specialist agents to return results in a task or verification record. The primary agent validates and merges those results into current progress. Prefer one coordinator-to-specialist layer; add deeper delegation only for independently bounded work.
+Use the primary agent as the single writer for `progress/CURRENT.md` unless ownership is explicitly delegated. Provide task packets in the conversation by default. Persist one with `assets/optional/TASK-template.md` only when the handoff must survive a context or session boundary.
+
+A handoff packet should identify the objective, allowed and forbidden scope, exact context to read, acceptance criteria, required evidence, authority boundaries, and expected return format. Do not duplicate the full current status in the packet; link to its canonical source.
 
 ## Protect integrity and privacy
 
 - Never store passwords, private keys, tokens, session cookies, personal data, or unredacted production records.
 - Do not claim tests, commits, pushes, deployments, or backups without direct evidence.
-- Do not silently convert a proposal into an accepted decision.
+- Do not silently convert a proposal into an accepted rule or decision.
 - Do not overwrite user-authored instructions or unrelated repository changes.
-- Do not let generated memory become a substitute for source code, migrations, tests, or operational logs.
+- Do not let generated memory replace source code, migrations, tests, existing specifications, or operational logs.
 
 ## Completion criteria
 
-Finish only when the requested operation is complete, the checker passes or exceptions are explained, recorded facts have evidence, and the next agent can identify current state and next action without reading the prior conversation.
+Finish when the requested operation is complete, every changed claim has proportionate evidence, and a fresh agent can identify the current state and next step without reading prior conversation history. Require the structure checker only for initialization, repair, or an explicit structural audit; documentation wording is never a product-build criterion.
