@@ -25,12 +25,16 @@ PROTOCOL_END = "<!-- PROJECT_MEMORY_END -->"
 PROTOCOL = """<!-- PROJECT_MEMORY_START -->
 ## Project memory protocol
 
-- At the start of long-running or resumed work, read `memory/INDEX.md` and `progress/CURRENT.md`, then only the linked context relevant to the task.
+- Treat context compaction, a new session, an explicit continue/resume request, or conflicting visible state as a resume.
+- Before the first code search, edit, build, deployment, or hardware action after resume: read repository instructions; inspect the active Git root, branch, HEAD, and dirty state; read `memory/INDEX.md`; read `progress/CURRENT.md`; then read only the active records linked there.
+- Send the user a concise resume checksum with the objective, branch/HEAD, material work already complete, exact next action or blocker, and currently forbidden actions. If it conflicts with the latest request or repository/runtime evidence, reconcile it before acting.
+- Do not browse milestones, old branches, sibling projects, archived verification, or unrelated trust domains to fill a context gap unless `CURRENT.md` links them for the active task or the user explicitly requests them.
 - Verify important memory claims against Git, code, tests, configuration, or deployed state before acting on them.
 - Keep each fact in one canonical location: durable rules and architecture in `memory/`, the current snapshot in `progress/CURRENT.md`, and phase-level evidence in `progress/verification/`.
 - Keep `memory/INDEX.md` link-only and `progress/CURRENT.md` near 100 lines or fewer; link instead of copying status across documents.
 - Treat the primary/coordinating agent as the single writer for `progress/CURRENT.md` unless ownership is explicitly delegated.
-- Checkpoint only accepted durable decisions, meaningful phase or handoff points, materially changed verification conclusions, and major risks or blockers.
+- At a material build, hardware result, merge, deployment, rollback, or newly confirmed blocker, replace the current snapshot in the same work turn before starting a different phase.
+- Checkpoint only accepted durable decisions, meaningful phase or handoff points, materially changed verification conclusions, and major risks or blockers. Never append a chronological log to `CURRENT.md` or leave completed work stated as its next action.
 - Do not checkpoint routine edits, builds, small tests, retries, or unchanged verification. Project memory must not create extra SOPs, campaigns, or test requirements.
 - Use the project-memory checker only as a standalone structure check; never make product build or test success depend on documentation wording.
 - Never store secrets, credentials, tokens, private keys, personal data, or raw production records in project memory.
@@ -70,12 +74,16 @@ def planned_actions(root: Path) -> list[tuple[str, Path, Path | None]]:
         actions.append(("create-protocol", agents, None))
     else:
         content = agents.read_text(encoding="utf-8")
-        has_start = PROTOCOL_START in content
-        has_end = PROTOCOL_END in content
-        if has_start != has_end:
+        start_count = content.count(PROTOCOL_START)
+        end_count = content.count(PROTOCOL_END)
+        if start_count != end_count or start_count > 1:
             actions.append(("invalid-protocol", agents, None))
-        elif has_start:
-            actions.append(("skip-protocol", agents, None))
+        elif start_count == 1:
+            start = content.index(PROTOCOL_START)
+            end = content.index(PROTOCOL_END, start) + len(PROTOCOL_END)
+            expected = PROTOCOL.rstrip("\n")
+            action = "skip-protocol" if content[start:end] == expected else "update-protocol"
+            actions.append((action, agents, None))
         else:
             actions.append(("append-protocol", agents, None))
     return actions
@@ -101,6 +109,12 @@ def initialize(root: Path, dry_run: bool) -> int:
             existing = target.read_text(encoding="utf-8")
             separator = "" if not existing else ("\n" if existing.endswith("\n") else "\n\n")
             target.write_text(existing + separator + PROTOCOL, encoding="utf-8")
+        elif action == "update-protocol":
+            existing = target.read_text(encoding="utf-8")
+            start = existing.index(PROTOCOL_START)
+            end = existing.index(PROTOCOL_END, start) + len(PROTOCOL_END)
+            updated = existing[:start] + PROTOCOL.rstrip("\n") + existing[end:]
+            target.write_text(updated, encoding="utf-8")
 
     if dry_run:
         print("Dry run only; no files changed.")
@@ -125,6 +139,11 @@ def check(root: Path) -> int:
         content = agents.read_text(encoding="utf-8")
         if content.count(PROTOCOL_START) != 1 or content.count(PROTOCOL_END) != 1:
             problems.append("AGENTS.md must contain exactly one complete project-memory protocol block")
+        else:
+            start = content.index(PROTOCOL_START)
+            end = content.index(PROTOCOL_END, start) + len(PROTOCOL_END)
+            if content[start:end] != PROTOCOL.rstrip("\n"):
+                problems.append("AGENTS.md project-memory protocol block is outdated")
 
     if problems:
         print("Project memory check failed:")

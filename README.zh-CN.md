@@ -13,13 +13,14 @@
 适用于：
 
 - 初始化精简的 `memory/` 与 `progress/` 结构；
-- 在上下文丢失或更换 Agent 后恢复项目状态；
+- 在上下文压缩、丢失或更换 Agent 后，通过只读状态闸门恢复项目；
 - 只为材料性变化和阶段级验证结论建立 checkpoint；
 - 保存已接受的长期规则和架构决策，不复制当前状态；
 - 仅在交接需要跨会话保存时创建有边界的任务包；
 - 检查过期结论、重复状态、证据冲突和敏感信息。
 
-初始化脚本不会覆盖已有记忆文件，也不会替换已有 `AGENTS.md`，只会追加带边界标记的项目记忆规约。
+初始化脚本不会覆盖已有记忆文件；它保留 `AGENTS.md` 标记块以外的内容，
+并可原位刷新旧版的受管规约块。
 
 ### clarify-requirements-and-architecture
 
@@ -65,7 +66,7 @@ ln -s /absolute/path/to/agent-workbench/skills/maintain-project-memory ~/.codex/
 恢复中断项目，但不修改文件：
 
 ```text
-使用 $maintain-project-memory 恢复项目上下文。读取索引和当前快照，根据仓库证据核对重要结论，然后报告当前状态和下一步，不要修改文件。
+使用 $maintain-project-memory 恢复项目上下文。执行任何操作前，依次核对 Git、INDEX.md、CURRENT.md 以及它链接的当前证据；随后回报包含当前目标、分支/HEAD、已完成工作、精确下一步或阻塞、禁止事项的恢复校验。不要用历史档案填补空白，也不要修改文件。
 ```
 
 更多提示词参见 [examples/prompts.md](examples/prompts.md)。
@@ -102,6 +103,8 @@ python3 scripts/validate_repository.py
 - 代码、Git、测试、配置、制品和运行时证据始终是事实来源。
 - 每个事实只有一个 canonical owner，其他文档只链接它。
 - 长期规则和稳定架构保存在 `memory/`；`progress/CURRENT.md` 只保存当前快照。
+- `memory/INDEX.md` 只保存链接，历史结果不得成为第二份当前状态。
+- 当记忆与 Git、运行时证据或用户最新要求冲突时，必须在可见的恢复校验处停止并先解决冲突。
 - 日常编辑、普通构建、小测试、重试和结论未变化的验证不触发 checkpoint。
 - 项目记忆不扩展实现范围，也不定义额外验证工作。
 - 初始化不会自动授予提交、推送、部署、删除或覆盖文件的权限。

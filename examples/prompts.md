@@ -13,7 +13,11 @@ Use $maintain-project-memory to preview and initialize this repository's minimal
 ## Resume work
 
 ```text
-Use $maintain-project-memory to resume this project after a context reset. Do not modify files. Read the index and current snapshot, verify claims needed for the active task, and report the current state, major risks, and next step.
+Use $maintain-project-memory to resume this project after context compaction or a new session. Do not modify files. Inspect Git, INDEX.md, CURRENT.md, and only its active evidence links, verify the material claims, then report a resume checksum with the objective, branch/HEAD, completed work, exact next action or blocker, and forbidden actions. Do not browse archives to fill gaps.
+```
+
+```text
+使用 $maintain-project-memory 在上下文压缩或新会话后恢复项目。不要修改文件。依次核对 Git、INDEX.md、CURRENT.md 及其链接的当前证据，验证材料性结论，然后回报包含目标、分支/HEAD、已完成工作、精确下一步或阻塞、禁止事项的恢复校验。不要用历史档案填补上下文空白。
 ```
 
 ## Create a material checkpoint

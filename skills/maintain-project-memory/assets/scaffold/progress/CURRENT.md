@@ -4,9 +4,15 @@ Last updated: Unknown
 
 Replace this snapshot at material checkpoints. Keep it near 100 lines or fewer and leave investigation history in phase-level verification evidence.
 
-## Current implementation
+## Active context
 
 - Active objective: Unknown
+- Repository: Unknown
+- Branch / HEAD: Unknown
+- Current prohibitions: None recorded
+
+## Current implementation
+
 - Current state: Unknown
 
 ## Verification status
@@ -18,11 +24,11 @@ Replace this snapshot at material checkpoints. Keep it near 100 lines or fewer a
 
 - None recorded.
 
-## Next step
+## Exact next step
 
 1. Unknown
 
-## Relevant links
+## Active links
 
 - Rules or decisions: None
 - Verification record: None

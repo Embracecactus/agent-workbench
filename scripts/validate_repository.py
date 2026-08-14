@@ -102,6 +102,40 @@ def smoke_test_project_memory() -> list[str]:
             if not succeeded:
                 return [f"maintain-project-memory {label} failed:\n{output}"]
 
+        agents = repository / "AGENTS.md"
+        current_protocol = agents.read_text(encoding="utf-8")
+        stale_protocol = current_protocol.replace(
+            "Treat context compaction",
+            "Treat only explicit handoffs",
+            1,
+        )
+        agents.write_text(
+            "Owner preface\n" + stale_protocol + "Owner suffix\n",
+            encoding="utf-8",
+        )
+        succeeded, output = run(
+            [sys.executable, str(script), "init", "--repo", str(repository)],
+            repository,
+        )
+        if not succeeded:
+            return [f"maintain-project-memory protocol refresh failed:\n{output}"]
+
+        refreshed = agents.read_text(encoding="utf-8")
+        if (
+            not refreshed.startswith("Owner preface\n")
+            or not refreshed.endswith("Owner suffix\n")
+            or "Treat context compaction" not in refreshed
+            or "Treat only explicit handoffs" in refreshed
+        ):
+            return ["maintain-project-memory protocol refresh changed owner content"]
+
+        succeeded, output = run(
+            [sys.executable, str(script), "check", "--repo", str(repository)],
+            repository,
+        )
+        if not succeeded:
+            return [f"maintain-project-memory refreshed protocol check failed:\n{output}"]
+
         legacy_defaults = (
             "memory/PROJECT.md",
             "memory/OPERATIONS.md",

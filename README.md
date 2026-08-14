@@ -13,13 +13,16 @@ The repository contains Codex skills for durable project context and disciplined
 Use it to:
 
 - initialize a small `memory/` and `progress/` structure;
-- resume work after a context reset;
+- resume work after context compaction, a reset, or a new session through a
+  read-only state gate;
 - checkpoint only material changes and phase-level verification conclusions;
 - preserve accepted rules and architecture decisions without duplicating current status;
 - prepare an optional bounded handoff packet when it must survive a session boundary;
 - audit memory for stale claims, duplication, conflicts, or secrets.
 
-The initializer never overwrites existing memory files. It preserves existing `AGENTS.md` content and adds only a marked protocol block.
+The initializer never overwrites existing memory files. It preserves content
+outside the marked `AGENTS.md` protocol block and can refresh an older managed
+block in place.
 
 ### clarify-requirements-and-architecture
 
@@ -65,7 +68,7 @@ Use $maintain-project-memory to preview and initialize the minimal repository me
 Resume interrupted work without modifying it:
 
 ```text
-Use $maintain-project-memory to restore project context. Read the index and current snapshot, verify important claims against repository evidence, and report the current state and next step without changing files.
+Use $maintain-project-memory to restore project context. Before acting, inspect Git, INDEX.md, CURRENT.md, and only its active evidence links; then report a resume checksum with the objective, branch/HEAD, completed work, exact next action or blocker, and forbidden actions. Do not inspect archives to fill gaps or modify files.
 ```
 
 See [examples/prompts.md](examples/prompts.md) for more reusable prompts.
@@ -102,6 +105,8 @@ The project-memory checker validates its own minimal structure. It must not be u
 - Source code, Git, tests, configuration, artifacts, and runtime evidence remain authoritative.
 - Each fact has one canonical owner; other documents link to it.
 - Durable rules and architecture belong in `memory/`; only the current snapshot belongs in `progress/CURRENT.md`.
+- `memory/INDEX.md` stays link-only; historical results never become a second current-state owner.
+- Resume must stop at a visible checksum when memory conflicts with Git, runtime evidence, or the latest user request.
 - Routine edits, builds, small tests, retries, and unchanged verification do not trigger checkpoints.
 - Project memory does not expand implementation scope or define additional verification work.
 - Initialization does not grant authority to commit, push, deploy, delete, or overwrite work.

@@ -1,6 +1,6 @@
 ---
 name: maintain-project-memory
-description: Maintain a minimal, version-controlled project context layer for durable rules, architecture decisions, current progress, phase-level verification, and resumable handoffs. Use when a user asks to initialize or audit repository memory, resume work after context loss, record a material checkpoint or ADR, or preserve a bounded cross-session handoff without duplicating project status across documents.
+description: Maintain a minimal, version-controlled project context layer for durable rules, architecture decisions, current progress, phase-level verification, and resumable handoffs. Use when a user asks to initialize or audit repository memory, resume after context compaction, context loss, or a new session, repair stale or conflicting current state, record a material checkpoint or ADR, or preserve a bounded cross-session handoff without duplicating project status across documents.
 ---
 
 # Maintain Project Memory
@@ -22,11 +22,14 @@ Do not initialize or modify files when the user requested discussion or review o
 
 Assign one owner to each kind of information:
 
-- `memory/INDEX.md`: links only; do not repeat project status or summaries.
+- `memory/INDEX.md`: links only; do not repeat project status, verification
+  results, historical narratives, or a second "current baseline."
 - `memory/RULES.md`: accepted rules and constraints expected to remain valid across work phases.
 - `memory/ARCHITECTURE.md`: stable system boundaries, components, interfaces, and constraints.
 - `memory/decisions/`: material accepted decisions, alternatives, consequences, and reversal signals.
-- `progress/CURRENT.md`: the present implementation and verification state, blockers, major risks, and next step.
+- `progress/CURRENT.md`: the only owner of present implementation and
+  verification state, active branch/commit, blockers, major risks, exact next
+  step, and current prohibitions.
 - `progress/verification/`: one evidence record per material phase or outcome, not one file per test run.
 
 Link to existing canonical project documents rather than mirroring them. Do not create `PROJECT.md`, `OPERATIONS.md`, `ROADMAP.md`, task files, milestones, SOPs, or new test plans merely because this skill is active. Create an additional record only when the user requests it or it has a distinct lifetime and a clear canonical role.
@@ -45,7 +48,7 @@ Preview the minimal scaffold:
 python3 <skill-dir>/scripts/project_memory.py init --repo <repository-root> --dry-run
 ```
 
-If the paths are compatible and mutation is authorized, run the command without `--dry-run`. The initializer creates missing core files and appends a marked protocol block to `AGENTS.md`; it does not overwrite existing files.
+If the paths are compatible and mutation is authorized, run the command without `--dry-run`. The initializer creates missing core files and appends or refreshes only the marked protocol block in `AGENTS.md`; it does not overwrite content outside the markers.
 
 Populate only verified facts needed for resumption. Leave an empty or explicit `None recorded` section when no durable fact exists; do not invent content to fill a template.
 
@@ -57,17 +60,42 @@ python3 <skill-dir>/scripts/project_memory.py check --repo <repository-root>
 
 Use this check only to maintain the memory structure. Do not wire it into product builds, firmware builds, test success, release gates, or other validators whose outcome should not depend on documentation layout.
 
-## Resume with progressive disclosure
+## Resume through a hard gate
 
-Read in this order:
+Treat context compaction, a new session, an explicit request to continue or
+resume, or a mismatch between remembered and visible state as a resume. Do not
+rely on the conversation summary alone.
 
-1. Repository and parent `AGENTS.md` instructions.
-2. `memory/INDEX.md`.
-3. `progress/CURRENT.md`.
-4. Only the rules, architecture decisions, or verification records linked for the active task.
-5. Git, code, configuration, tests, artifacts, or deployed state needed to verify claims before acting.
+Before the first code search, edit, build, deployment, or hardware action,
+perform only the read-only work needed for this gate, in this order:
 
-Treat repository and runtime evidence as authoritative when memory conflicts with it. Report a stale claim immediately; correct it only during an authorized checkpoint or repair.
+1. Read repository and parent `AGENTS.md` instructions.
+2. Inspect the active repository's Git root, branch, `HEAD`, and dirty state.
+3. Read `memory/INDEX.md`.
+4. Read `progress/CURRENT.md`.
+5. Read only the rule, decision, or verification record that `CURRENT.md`
+   links for the active task.
+6. Verify the material current-state claims against Git, code, configuration,
+   artifacts, tests, or deployed state before acting.
+
+Do not browse milestones, archived verification, old branches, sibling
+projects, or unrelated trust domains to fill a context gap. Historical records
+are eligible only when `CURRENT.md` links them for the active task or the user
+explicitly asks for them.
+
+Before continuing, send the user a concise **resume checksum** containing:
+
+- current objective;
+- repository, branch, and `HEAD`;
+- material work already complete;
+- exact next action and any blocker;
+- actions and scope currently forbidden.
+
+Do not proceed when this checksum conflicts with the latest user request or
+authoritative evidence. Report the conflict and reconcile the snapshot first;
+update files only when the requested operation authorizes a checkpoint or
+repair. Repository and runtime evidence override stale memory, but never
+silently.
 
 ## Checkpoint only material changes
 
@@ -81,11 +109,14 @@ Create a checkpoint only when the change materially affects what a future agent 
 
 Do not checkpoint routine edits, ordinary builds, small tests, debugging iterations, retries, or repeated verification with an unchanged conclusion. Do not expand implementation scope, invent a campaign, write a generic SOP, or multiply test runs to satisfy the memory system.
 
-At a checkpoint:
+Create the checkpoint in the same work turn as a material build, hardware
+result, merge, deployment, rollback, or newly confirmed blocker, before
+starting a different phase. At a checkpoint:
 
 1. Verify only the branch, commit, test, artifact, deployment, or runtime facts that will be recorded.
 2. Update `RULES.md`, `ARCHITECTURE.md`, or an ADR only when a stable fact or accepted decision changed.
-3. Replace `CURRENT.md` with a concise current snapshot; exclude historical debugging narratives.
+3. Replace `CURRENT.md` with a concise current snapshot; never append a
+   chronological log or leave completed work phrased as the next action.
 4. Create or update one phase-level verification record when detailed evidence is material; keep only its conclusion and link in `CURRENT.md`.
 5. Update `INDEX.md` only when its links change.
 6. Report the changed memory files with the work; do not commit or push unless authorized.
