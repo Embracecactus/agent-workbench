@@ -104,13 +104,23 @@ def smoke_test_project_memory() -> list[str]:
 
         agents = repository / "AGENTS.md"
         current_protocol = agents.read_text(encoding="utf-8")
-        stale_protocol = current_protocol.replace(
+        forbidden_automatic_rules = (
             "Treat context compaction",
-            "Treat only explicit handoffs",
-            1,
+            "At a material build",
+            "Before the first code search",
         )
+        if any(rule in current_protocol for rule in forbidden_automatic_rules):
+            return ["maintain-project-memory initialized an automatic memory protocol"]
+        legacy_protocol = """<!-- PROJECT_MEMORY_START -->
+## Project memory protocol
+
+- Treat context compaction, a new session, or continue/resume as a resume.
+- Before the first code search, read all project memory and verify its claims.
+- At a material build, merge, deployment, or blocker, update the snapshot.
+<!-- PROJECT_MEMORY_END -->
+"""
         agents.write_text(
-            "Owner preface\n" + stale_protocol + "Owner suffix\n",
+            "Owner preface\n" + legacy_protocol + "Owner suffix\n",
             encoding="utf-8",
         )
         succeeded, output = run(
@@ -124,10 +134,10 @@ def smoke_test_project_memory() -> list[str]:
         if (
             not refreshed.startswith("Owner preface\n")
             or not refreshed.endswith("Owner suffix\n")
-            or "Treat context compaction" not in refreshed
-            or "Treat only explicit handoffs" in refreshed
+            or "Project memory is opt-in" not in refreshed
+            or any(rule in refreshed for rule in forbidden_automatic_rules)
         ):
-            return ["maintain-project-memory protocol refresh changed owner content"]
+            return ["maintain-project-memory did not safely migrate the legacy protocol"]
 
         succeeded, output = run(
             [sys.executable, str(script), "check", "--repo", str(repository)],
@@ -135,6 +145,21 @@ def smoke_test_project_memory() -> list[str]:
         )
         if not succeeded:
             return [f"maintain-project-memory refreshed protocol check failed:\n{output}"]
+
+        agents.write_text(
+            refreshed.replace(
+                "Project memory is opt-in",
+                "This owner wording remains opt-in",
+                1,
+            ),
+            encoding="utf-8",
+        )
+        succeeded, output = run(
+            [sys.executable, str(script), "check", "--repo", str(repository)],
+            repository,
+        )
+        if not succeeded:
+            return [f"maintain-project-memory structure check depends on protocol wording:\n{output}"]
 
         legacy_defaults = (
             "memory/PROJECT.md",

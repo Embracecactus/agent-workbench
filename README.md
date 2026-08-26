@@ -13,16 +13,16 @@ The repository contains Codex skills for durable project context and disciplined
 Use it to:
 
 - initialize a small `memory/` and `progress/` structure;
-- resume work after context compaction, a reset, or a new session through a
-  read-only state gate;
-- checkpoint only material changes and phase-level verification conclusions;
+- explicitly invoke the skill to resume after context compaction, a reset, or a new session;
+- checkpoint material changes only through an explicit skill invocation;
 - preserve accepted rules and architecture decisions without duplicating current status;
 - prepare an optional bounded handoff packet when it must survive a session boundary;
 - audit memory for stale claims, duplication, conflicts, or secrets.
 
-The initializer never overwrites existing memory files. It preserves content
-outside the marked `AGENTS.md` protocol block and can refresh an older managed
-block in place.
+The skill is opt-in and is not injected into ordinary tasks. The initializer
+never overwrites existing memory files. It preserves content outside the marked
+`AGENTS.md` block and refreshes older managed blocks to a short opt-in pointer;
+the block never triggers automatic resume or checkpoint work.
 
 ### clarify-requirements-and-architecture
 

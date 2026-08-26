@@ -2,7 +2,7 @@
 
 Last updated: Unknown
 
-Replace this snapshot at material checkpoints. Keep it near 100 lines or fewer and leave investigation history in phase-level verification evidence.
+Replace this snapshot only at an explicitly requested checkpoint. Keep it near 100 lines or fewer and leave investigation history in phase-level verification evidence.
 
 ## Active context
 
