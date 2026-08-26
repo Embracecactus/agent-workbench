@@ -1,4 +1,6 @@
 interface:
   display_name: "Project Memory Keeper"
-  short_description: "Keep project context minimal and resumable"
-  default_prompt: "Use $maintain-project-memory to restore or checkpoint the minimal canonical repository context; on resume, run the Git-to-CURRENT gate and report a resume checksum before acting."
+  short_description: "Opt-in project memory checkpoints and recovery"
+  default_prompt: "Use $maintain-project-memory for this explicitly requested memory operation only; keep repository context minimal and do not add ordinary task bookkeeping."
+policy:
+  allow_implicit_invocation: false
